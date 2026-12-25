@@ -1,0 +1,6 @@
+dist/
+.angular/
+package-lock.json
+.github/workflows/actions.lock
+# Markdown is hand-wrapped, and post front matter is sample input.
+*.md

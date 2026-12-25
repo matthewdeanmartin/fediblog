@@ -1,0 +1,75 @@
+{
+  "name": "fediblog",
+  "version": "0.1.0",
+  "description": "A static Angular blog engine whose comments are Mastodon replies.",
+  "license": "MIT",
+  "author": "Matthew Martin",
+  "homepage": "https://matthewdeanmartin.github.io/fediblog/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matthewdeanmartin/fediblog.git"
+  },
+  "bugs": "https://github.com/matthewdeanmartin/fediblog/issues",
+  "keywords": [
+    "blog",
+    "static-site-generator",
+    "angular",
+    "mastodon",
+    "fediverse",
+    "comments"
+  ],
+  "type": "module",
+  "bin": {
+    "fediblog": "bin/fediblog.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "src/",
+    "angular.json",
+    "tsconfig.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "example": "node bin/fediblog.mjs build --config example/fediblog.config.json --out dist/example",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:browser",
+    "test:browser": "npm run example -- --quiet && node test/browser.mjs dist/example /news/",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "demo": "node bin/fediblog.mjs build --config demo/fediblog.config.json --out dist/demo"
+  },
+  "dependencies": {
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/compiler-cli": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/platform-server": "22.3.4",
+    "@angular/router": "22.3.4",
+    "@angular/ssr": "22.3.2",
+    "@types/node": "22.20.5",
+    "marked": "18.1.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.8.1",
+    "typescript": "~6.0.3",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "angular-eslint": "22.9.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "typescript-eslint": "8.77.0"
+  }
+}

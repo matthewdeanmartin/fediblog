@@ -1,0 +1,4 @@
+/* Override any --fb-* property here. The defaults follow light or dark mode. */
+:root {
+  --fb-accent: #6b4fbb;
+}

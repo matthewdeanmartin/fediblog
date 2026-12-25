@@ -1,0 +1,19 @@
+{
+  "title": "fediblog demo",
+  "description": "A static blog whose comments are Mastodon replies.",
+  "url": "https://matthewdeanmartin.github.io/fediblog/",
+  "lang": "en",
+  "author": { "name": "fediblog", "url": "https://github.com/matthewdeanmartin/fediblog" },
+  "mastodon": "@mawkingbird@mastodon.social",
+  "posts": "posts",
+  "static": "static",
+  "theme": ["theme.css"],
+  "icon": "icon.svg",
+  "logo": "icon.svg",
+  "nav": [
+    { "label": "GitHub", "href": "https://github.com/matthewdeanmartin/fediblog", "icon": "app" },
+    { "label": "Docs", "href": "https://github.com/matthewdeanmartin/fediblog#use", "icon": "help" },
+    { "label": "In production", "href": "https://mawkingbird.com/news/", "icon": "home" }
+  ],
+  "footer": "Demo of fediblog, an MIT-licensed static blog engine."
+}

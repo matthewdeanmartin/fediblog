@@ -1,0 +1,4 @@
+/* Override any --fb-* property here. */
+:root {
+  --fb-accent: #6b4fbb;
+}
