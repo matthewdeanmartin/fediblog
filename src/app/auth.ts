@@ -58,7 +58,6 @@ function write(storage: () => Storage, key: string, value: unknown): void {
   }
 }
 
-const local = () => localStorage;
 const session = () => sessionStorage;
 
 function randomState(): string {
@@ -90,7 +89,10 @@ export class MastodonAuth {
 
   /** After hydration only, so the prerendered page and the first render agree. */
   restore(): void {
-    if (this.browser) this.session.set(read<Session>(local, SESSION_KEY));
+    if (!this.browser) return;
+    // Discard old persistent credentials without importing them into this tab.
+    for (const key of [SESSION_KEY, APPS_KEY]) write(() => localStorage, key, null);
+    this.session.set(read<Session>(session, SESSION_KEY));
   }
 
   private get redirectUri(): string {
@@ -102,7 +104,7 @@ export class MastodonAuth {
     if (!host) throw new AuthError('server');
     const origin = `https://${host}`;
     const redirectUri = this.redirectUri;
-    const apps = read<Record<string, AppRegistration>>(local, APPS_KEY) ?? {};
+    const apps = read<Record<string, AppRegistration>>(session, APPS_KEY) ?? {};
     let app = apps[origin];
     if (!app || app.redirectUri !== redirectUri) {
       let response: Response;
@@ -123,7 +125,7 @@ export class MastodonAuth {
       const registered = await json<{ client_id: string; client_secret: string }>(response, 'register');
       app = { clientId: registered.client_id, clientSecret: registered.client_secret, redirectUri };
       apps[origin] = app;
-      write(local, APPS_KEY, apps);
+      write(session, APPS_KEY, apps);
     }
     const state = randomState();
     const pending: Pending = { origin, state, returnTo: this.document.location.href };
@@ -139,7 +141,7 @@ export class MastodonAuth {
     if (params.get('error')) throw new AuthError('denied');
     const code = params.get('code');
     if (!pending || !code || params.get('state') !== pending.state) throw new AuthError('state');
-    const app = read<Record<string, AppRegistration>>(local, APPS_KEY)?.[pending.origin];
+    const app = read<Record<string, AppRegistration>>(session, APPS_KEY)?.[pending.origin];
     if (!app) throw new AuthError('state');
     try {
       const token = await json<{ access_token: string }>(
@@ -177,7 +179,7 @@ export class MastodonAuth {
         avatar: account.avatar_static || null,
         url: account.url,
       };
-      write(local, SESSION_KEY, signedIn);
+      write(session, SESSION_KEY, signedIn);
       this.session.set(signedIn);
     } catch (error) {
       throw error instanceof AuthError ? error : new AuthError('network');
@@ -188,8 +190,9 @@ export class MastodonAuth {
   async signOut(): Promise<void> {
     const current = this.session();
     this.session.set(null);
-    write(local, SESSION_KEY, null);
-    const app = current && read<Record<string, AppRegistration>>(local, APPS_KEY)?.[current.origin];
+    write(session, SESSION_KEY, null);
+    const app = current && read<Record<string, AppRegistration>>(session, APPS_KEY)?.[current.origin];
+    write(session, APPS_KEY, null);
     if (current && app) {
       // Best effort: the token is gone from this browser either way.
       void fetch(`${current.origin}/oauth/revoke`, {

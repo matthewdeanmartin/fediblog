@@ -201,6 +201,13 @@ try {
   );
   await opened.close();
 
+  // The next navigation must drop old credentials without clearing preferences.
+  await page.evaluate(() => {
+    localStorage.setItem('fediblog:session', '{}');
+    localStorage.setItem('fediblog:apps', '{}');
+    localStorage.setItem('unrelated', 'keep');
+  });
+
   // Sign in with Mastodon (OAuth against a mocked other.social), then reply here.
   const me = {
     id: 'm1',
@@ -241,6 +248,16 @@ try {
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.waitForURL(/\/posts\/hello\/$/);
   await page.locator('[aria-label="Signed in as @me@other.social"]').waitFor();
+  assert.deepEqual(
+    await page.evaluate(() => [
+      localStorage.getItem('fediblog:session'),
+      localStorage.getItem('fediblog:apps'),
+      localStorage.getItem('unrelated'),
+      !!sessionStorage.getItem('fediblog:session'),
+      !!sessionStorage.getItem('fediblog:apps'),
+    ]),
+    [null, null, 'keep', true, true],
+  );
   const replyBox = page.getByLabel('Reply as @me@other.social');
   await page.waitForFunction(() =>
     document.querySelector('#fb-reply-text')?.value.startsWith('@example@mastodon.social'),
@@ -269,6 +286,9 @@ try {
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.locator('.fb-account summary', { hasText: 'Sign in' }).waitFor();
 
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('fediblog:apps')), null);
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('fediblog:session')), null);
+
   // A stale or forged return to auth/ is refused; the page is not indexed or counted.
   const countsBeforeAuth = countScripts.length;
   await page.goto(`${origin}${base}auth/?code=x&state=forged`);
@@ -291,7 +311,7 @@ try {
 
   // The site account publishes: linked, found and unpublished posts, then a toot.
   await page.evaluate(() =>
-    localStorage.setItem(
+    sessionStorage.setItem(
       'fediblog:session',
       JSON.stringify({
         origin: 'https://mastodon.social',
@@ -338,7 +358,7 @@ try {
   assert.equal(published[0].headers['idempotency-key'], 'fediblog-second');
   assert.equal(published[0].headers.authorization, 'Bearer owner-tok');
   assert.deepEqual(published[0].body, { status: `${defaultText}\n\nEdited.`, visibility: 'public', language: 'en' });
-  await page.evaluate(() => localStorage.removeItem('fediblog:session'));
+  await page.evaluate(() => sessionStorage.removeItem('fediblog:session'));
 
   // A server that refuses anonymous reads: link out instead.
   failApi = true;

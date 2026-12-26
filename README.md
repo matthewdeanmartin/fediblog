@@ -156,12 +156,13 @@ below 1000px, and menu labels below 1320px.
 
 Signing in uses the page `auth/` (prerendered, `noindex`, not in the sitemap)
 as the OAuth redirect address, so it must be reachable at your site's address.
-The engine stores these keys in the reader's browser: `fediblog:session` and
-`fediblog:apps` in localStorage, `fediblog:pending` in sessionStorage (during
-sign-in), and `fediblog:server` (the last server typed). A site that shares
-its origin with another app (say `/news/` beside an app at `/`) shares that
-origin's storage, so the prefix keeps the keys apart. The sign-in is still
-separate from that app's.
+The access token and app registrations live in sessionStorage under
+`fediblog:session` and `fediblog:apps`. The pending redirect uses
+`fediblog:pending`. Reloading in the same tab keeps the login. Sign out
+when finished, especially on a shared computer. The last server name can
+persist in localStorage. Old persistent credentials are removed on startup.
+Projects on the same origin share storage within a tab, so use a dedicated
+hostname to isolate a site that accepts logins.
 
 ### When comments can't load
 
