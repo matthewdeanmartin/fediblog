@@ -11,12 +11,11 @@
   },
   "bugs": "https://github.com/matthewdeanmartin/fediblog/issues",
   "keywords": [
-    "blog",
     "static-site-generator",
-    "angular",
     "mastodon",
     "fediverse",
-    "comments"
+    "blog-comments",
+    "blogging"
   ],
   "type": "module",
   "bin": {
