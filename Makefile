@@ -59,7 +59,7 @@ gha-lock:
 gha-check:
 	actionlint
 	gh actions-lock --verify
-	uv tool run --no-build $(ZIZMOR) --min-confidence medium .github/workflows
+	uv tool run --no-build $(ZIZMOR) .github/workflows
 
 clean:
 	rm -rf dist .angular

@@ -21,6 +21,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Install the latest npm
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.github/npm.sh"
       - run: npm ci
       - name: Install browsers
         run: npx playwright install --with-deps chromium firefox
